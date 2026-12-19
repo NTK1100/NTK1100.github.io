@@ -1,0 +1,147 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { WRITING_TAGS } from '../../data/site';
+
+const entries = (await getCollection('writing', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const formatYearMonth = (date: Date) => {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+};
+---
+
+<BaseLayout
+  title="Archive"
+  description="Technical notes, research summaries, and writeups covering SOC/SOAR, Detection, DFIR/CTF, and Security Automation."
+>
+  <section class="page-intro" aria-labelledby="archive-heading">
+    <p class="eyebrow">Archive / Writing</p>
+    <h1 id="archive-heading">Writeups &amp; Technical Notes</h1>
+    <p class="lead">
+      Long-term index of engineering notes, research overviews, and field references across security
+      operations, detection engineering, DFIR/CTF, and automation.
+    </p>
+  </section>
+
+  <section class="editorial-section" aria-label="Writing archive">
+    <div class="filter-bar">
+      <div class="filter-group" role="group" aria-label="Filter notes by topic">
+        <button type="button" class="filter-btn" data-tag="ALL" aria-pressed="true">
+          All
+        </button>
+        {
+          WRITING_TAGS.map((tag) => (
+            <button type="button" class="filter-btn" data-tag={tag} aria-pressed="false">
+              {tag}
+            </button>
+          ))
+        }
+      </div>
+      <span id="archive-count" class="filter-count" aria-live="polite">
+        {entries.length} {entries.length === 1 ? 'entry' : 'entries'}
+      </span>
+    </div>
+
+    <ul id="archive-list" class="entry-list">
+      {
+        entries.map((entry) => {
+          const isExternal = Boolean(entry.data.externalUrl);
+          const href = entry.data.externalUrl ?? `/archive/${entry.id}/`;
+          const tagPayload = entry.data.tags.join('|');
+          return (
+            <li class="writing-row" data-tags={tagPayload}>
+              <time class="writing-date" datetime={entry.data.date.toISOString().slice(0, 10)}>
+                {formatYearMonth(entry.data.date)}
+              </time>
+              <div class="writing-main">
+                <a
+                  href={href}
+                  class="writing-title"
+                  target={isExternal ? '_blank' : undefined}
+                  rel={isExternal ? 'noopener noreferrer' : undefined}
+                >
+                  {entry.data.title}
+                  {isExternal ? ' ↗' : ''}
+                </a>
+                <p class="writing-summary">{entry.data.summary}</p>
+              </div>
+              <span class="writing-tags">
+                {entry.data.tags.join(' · ')}
+                {entry.data.externalLabel ? ` · ${entry.data.externalLabel}` : ''}
+              </span>
+            </li>
+          );
+        })
+      }
+    </ul>
+
+    <p id="archive-empty" class="empty-state" hidden>
+      No entries match the selected filter.
+    </p>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const buttons = Array.from(document.querySelectorAll('.filter-btn'));
+    const rows = Array.from(document.querySelectorAll('#archive-list .writing-row'));
+    const countEl = document.getElementById('archive-count');
+    const emptyEl = document.getElementById('archive-empty');
+    if (!buttons.length || !rows.length) return;
+
+    const validTags = new Set(buttons.map((b) => b.getAttribute('data-tag') || 'ALL'));
+
+    const applyFilter = (selectedTag, syncUrl) => {
+      const tag = validTags.has(selectedTag) ? selectedTag : 'ALL';
+      let visible = 0;
+
+      buttons.forEach((btn) => {
+        const isActive = btn.getAttribute('data-tag') === tag;
+        btn.setAttribute('aria-pressed', String(isActive));
+      });
+
+      rows.forEach((row) => {
+        const rowTags = (row.getAttribute('data-tags') || '').split('|');
+        const matches = tag === 'ALL' || rowTags.includes(tag);
+        row.hidden = !matches;
+        if (matches) visible += 1;
+      });
+
+      if (countEl) {
+        countEl.textContent = `${visible} ${visible === 1 ? 'entry' : 'entries'}`;
+      }
+      if (emptyEl) {
+        emptyEl.hidden = visible > 0;
+      }
+
+      if (syncUrl) {
+        try {
+          const url = new URL(window.location.href);
+          if (tag === 'ALL') {
+            url.searchParams.delete('tag');
+          } else {
+            url.searchParams.set('tag', tag);
+          }
+          window.history.replaceState({}, '', url.toString());
+        } catch {
+          // Ignore history API restrictions
+        }
+      }
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyFilter(btn.getAttribute('data-tag') || 'ALL', true);
+      });
+    });
+
+    const initialTag = new URLSearchParams(window.location.search).get('tag');
+    if (initialTag && validTags.has(initialTag)) {
+      applyFilter(initialTag, false);
+    }
+  })();
+</script>

@@ -1,0 +1,49 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection(
+    'writing',
+    ({ data }) => !data.draft && !data.externalUrl,
+  );
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+
+const formattedDate = entry.data.date.toLocaleDateString('en-US', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.summary}
+  ogType="article"
+  publishedTime={entry.data.date.toISOString()}
+>
+  <article class="article-shell">
+    <a href="/archive/" class="back-link">← Back to Archive</a>
+
+    <header class="article-header">
+      <h1>{entry.data.title}</h1>
+      <div class="article-meta">
+        <time datetime={entry.data.date.toISOString().slice(0, 10)}>{formattedDate}</time>
+        {entry.data.venue && <span>{entry.data.venue}</span>}
+        <span>{entry.data.tags.join(' · ')}</span>
+      </div>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

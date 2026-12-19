@@ -1,0 +1,141 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { FEATURED_PROJECTS, SITE } from '../data/site';
+
+const allWriting = (await getCollection('writing', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const latestWriting = allWriting.slice(0, 5);
+
+const formatYearMonth = (date: Date) => {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+};
+---
+
+<BaseLayout>
+  <section class="page-intro" aria-labelledby="intro-heading">
+    <p class="eyebrow">{SITE.role}</p>
+    <h1 id="intro-heading">{SITE.name}</h1>
+    <p class="lead">
+      Information Security undergraduate at PTITHCM in {SITE.location}, focused on security
+      operations, detection engineering, and practical security automation. I build reliable
+      enrichment pipelines, guardrailed SOAR workflows, and multi-signal detection systems designed
+      to reduce alert fatigue and accelerate incident response.
+    </p>
+    <ul class="inline-links" aria-label="Quick links">
+      <li><a href="/about/">About</a></li>
+      <li><a href="/archive/">Archive</a></li>
+      <li>
+        <a href={SITE.contact.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </li>
+      <li>
+        <a href={SITE.contact.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      </li>
+      <li><a href={`mailto:${SITE.contact.email}`}>Email</a></li>
+    </ul>
+  </section>
+
+  <section class="editorial-section" aria-labelledby="work-heading">
+    <div class="section-grid">
+      <h2 id="work-heading" class="section-label">Selected Work</h2>
+      <ul class="entry-list">
+        {
+          FEATURED_PROJECTS.map((project) => (
+            <li class="project-row">
+              <div class="project-head">
+                <a
+                  href={project.href}
+                  class="project-title"
+                  target={project.external ? '_blank' : undefined}
+                  rel={project.external ? 'noopener noreferrer' : undefined}
+                >
+                  {project.title}
+                  {project.external ? ' ↗' : ''}
+                </a>
+                <span class="project-period">{project.period}</span>
+              </div>
+              <div class="project-meta">
+                <span>{project.tags.join(' · ')}</span>
+              </div>
+              <p class="project-summary">{project.summary}</p>
+              <div class="project-foot">
+                <a
+                  href={project.href}
+                  target={project.external ? '_blank' : undefined}
+                  rel={project.external ? 'noopener noreferrer' : undefined}
+                >
+                  {project.linkLabel ?? 'Read note'} {project.external ? '↗' : '→'}
+                </a>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="editorial-section" aria-labelledby="writing-heading">
+    <div class="section-grid">
+      <h2 id="writing-heading" class="section-label">Latest Writing</h2>
+      <div>
+        <ul class="entry-list">
+          {
+            latestWriting.map((entry) => {
+              const isExternal = Boolean(entry.data.externalUrl);
+              const href = entry.data.externalUrl ?? `/archive/${entry.id}/`;
+              return (
+                <li class="writing-row">
+                  <time class="writing-date" datetime={entry.data.date.toISOString().slice(0, 10)}>
+                    {formatYearMonth(entry.data.date)}
+                  </time>
+                  <div class="writing-main">
+                    <a
+                      href={href}
+                      class="writing-title"
+                      target={isExternal ? '_blank' : undefined}
+                      rel={isExternal ? 'noopener noreferrer' : undefined}
+                    >
+                      {entry.data.title}
+                      {isExternal ? ' ↗' : ''}
+                    </a>
+                  </div>
+                  <span class="writing-tags">{entry.data.tags.join(' · ')}</span>
+                </li>
+              );
+            })
+          }
+        </ul>
+        <p class="section-more">
+          <a href="/archive/">Browse all notes and writeups →</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="editorial-section" aria-labelledby="contact-heading">
+    <div class="section-grid">
+      <h2 id="contact-heading" class="section-label">Contact</h2>
+      <ul class="contact-list">
+        <li class="contact-row">
+          <span class="contact-label">GitHub</span>
+          <a href={SITE.contact.github} target="_blank" rel="noopener noreferrer">
+            github.com/NTK1100 ↗
+          </a>
+        </li>
+        <li class="contact-row">
+          <span class="contact-label">LinkedIn</span>
+          <a href={SITE.contact.linkedin} target="_blank" rel="noopener noreferrer">
+            linkedin.com/in/ntk1100 ↗
+          </a>
+        </li>
+        <li class="contact-row">
+          <span class="contact-label">Email</span>
+          <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
