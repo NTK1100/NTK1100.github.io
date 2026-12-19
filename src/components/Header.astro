@@ -10,7 +10,7 @@ const { currentPath } = Astro.props;
 const navItems = [
   { href: '/', label: 'Home' },
   { href: '/about/', label: 'About' },
-  { href: '/archive/', label: 'Archive' },
+  { href: '/notes/', label: 'Notes' },
 ];
 
 const isCurrent = (href: string) => {
@@ -19,34 +19,44 @@ const isCurrent = (href: string) => {
 };
 ---
 
-<header class="site-header">
-  <div class="shell header-inner">
-    <a href="/" class="wordmark">
-      <span>{SITE.name}</span>
-      <span class="wordmark-handle">/ {SITE.handle}</span>
+<header class="border-b border-[#E5E5E5] dark:border-[#262626]">
+  <div class="mx-auto flex max-w-[700px] items-center justify-between gap-4 px-5 py-4 sm:px-6">
+    <a
+      href="/"
+      class="font-mono text-sm font-medium tracking-tight text-[#111111] no-underline dark:text-[#EDEDED]"
+    >
+      {SITE.handle}
     </a>
 
-    <div class="header-controls">
-      <nav class="site-nav" aria-label="Primary">
+    <div class="flex items-center gap-5">
+      <nav aria-label="Primary" class="flex items-center gap-4 text-sm">
         {
-          navItems.map((item) => (
-            <a
-              href={item.href}
-              class="nav-link"
-              aria-current={isCurrent(item.href) ? 'page' : undefined}
-            >
-              {item.label}
-            </a>
-          ))
+          navItems.map((item) => {
+            const active = isCurrent(item.href);
+            return (
+              <a
+                href={item.href}
+                aria-current={active ? 'page' : undefined}
+                class:list={[
+                  'py-0.5 no-underline transition-colors',
+                  active
+                    ? 'border-b border-[#111111] font-medium text-[#111111] dark:border-[#EDEDED] dark:text-[#EDEDED]'
+                    : 'text-[#525252] hover:text-[#111111] dark:text-[#A3A3A3] dark:hover:text-[#EDEDED]',
+                ]}
+              >
+                {item.label}
+              </a>
+            );
+          })
         }
       </nav>
 
       <button
         type="button"
         id="theme-toggle"
-        class="theme-toggle"
         aria-label="Toggle color theme"
         aria-pressed="false"
+        class="cursor-pointer rounded-[3px] border border-[#E5E5E5] px-2 py-0.5 font-mono text-xs text-[#525252] transition-colors hover:border-[#111111] hover:text-[#111111] dark:border-[#262626] dark:text-[#A3A3A3] dark:hover:border-[#EDEDED] dark:hover:text-[#EDEDED]"
       >
         Dark
       </button>
@@ -56,28 +66,26 @@ const isCurrent = (href: string) => {
 
 <script is:inline>
   (() => {
-    const STORAGE_KEY = 'ntk-theme';
+    const STORAGE_KEY = 'theme';
     const root = document.documentElement;
     const btn = document.getElementById('theme-toggle');
     if (!btn) return;
 
-    const syncButton = () => {
-      const isDark = root.getAttribute('data-theme') === 'dark';
+    const sync = () => {
+      const isDark = root.classList.contains('dark');
       btn.textContent = isDark ? 'Light' : 'Dark';
       btn.setAttribute('aria-pressed', String(isDark));
     };
 
-    syncButton();
+    sync();
 
     btn.addEventListener('click', () => {
-      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
+      const nextDark = !root.classList.contains('dark');
+      root.classList.toggle('dark', nextDark);
       try {
-        localStorage.setItem(STORAGE_KEY, next);
-      } catch {
-        // Ignore storage restrictions
-      }
-      syncButton();
+        localStorage.setItem(STORAGE_KEY, nextDark ? 'dark' : 'light');
+      } catch {}
+      sync();
     });
   })();
 </script>

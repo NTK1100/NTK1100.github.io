@@ -1,16 +1,43 @@
 ---
-import { SITE } from '../data/site';
+import { SITE, SOCIAL_LINKS } from '../data/site';
 
 const year = new Date().getFullYear();
 ---
 
-<footer class="site-footer">
-  <div class="shell footer-inner">
-    <span class="mono">© {year} {SITE.name} · ntk1100.github.io</span>
-    <div class="footer-links">
-      <a href="/archive/">Archive</a>
-      <a href="/rss.xml">RSS</a>
-      <a href={SITE.contact.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+<footer class="border-t border-[#E5E5E5] dark:border-[#262626]">
+  <div
+    class="mx-auto flex max-w-[700px] flex-wrap items-center justify-between gap-3 px-5 py-6 text-xs text-[#525252] sm:px-6 dark:text-[#A3A3A3]"
+  >
+    <span class="font-mono tabular-nums">© {year} {SITE.handle}</span>
+    <div class="flex flex-wrap items-center gap-4">
+      <a
+        href={SOCIAL_LINKS.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hover:text-[#111111] hover:underline dark:hover:text-[#EDEDED]"
+      >
+        GitHub
+      </a>
+      <a
+        href={SOCIAL_LINKS.linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hover:text-[#111111] hover:underline dark:hover:text-[#EDEDED]"
+      >
+        LinkedIn
+      </a>
+      <a
+        href={`mailto:${SOCIAL_LINKS.email}`}
+        class="hover:text-[#111111] hover:underline dark:hover:text-[#EDEDED]"
+      >
+        Email
+      </a>
+      <a
+        href="/rss.xml"
+        class="font-mono hover:text-[#111111] hover:underline dark:hover:text-[#EDEDED]"
+      >
+        RSS
+      </a>
     </div>
   </div>
 </footer>

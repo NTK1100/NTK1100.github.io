@@ -2,16 +2,28 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<BaseLayout title="404 — Page Not Found" description="The requested page could not be found.">
-  <section class="page-intro">
-    <p class="eyebrow">404</p>
-    <h1>Page not found</h1>
-    <p class="lead">
-      The requested URL does not exist on this site. It may have moved during the site restructure.
+<BaseLayout title="404" description="Page not found.">
+  <section class="space-y-4">
+    <p class="font-mono text-xs text-[#525252] dark:text-[#A3A3A3]">404</p>
+    <h1 class="text-2xl font-semibold tracking-tight text-[#111111] dark:text-[#EDEDED]">
+      Page not found
+    </h1>
+    <p class="text-sm leading-relaxed text-[#525252] dark:text-[#A3A3A3]">
+      The requested page does not exist or has moved.
     </p>
-    <ul class="inline-links">
-      <li><a href="/">Return Home →</a></li>
-      <li><a href="/archive/">Browse Archive</a></li>
-    </ul>
+    <div class="flex gap-5 pt-2 text-sm">
+      <a
+        href="/"
+        class="underline decoration-[#E5E5E5] underline-offset-4 hover:decoration-[#111111] dark:decoration-[#262626] dark:hover:decoration-[#EDEDED]"
+      >
+        Home →
+      </a>
+      <a
+        href="/notes/"
+        class="underline decoration-[#E5E5E5] underline-offset-4 hover:decoration-[#111111] dark:decoration-[#262626] dark:hover:decoration-[#EDEDED]"
+      >
+        Notes
+      </a>
+    </div>
   </section>
 </BaseLayout>

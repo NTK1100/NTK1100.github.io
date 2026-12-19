@@ -1,0 +1,174 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const notes = (await getCollection('notes', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const allTags = Array.from(new Set(notes.flatMap((n) => n.data.tags))).sort((a, b) =>
+  a.localeCompare(b),
+);
+
+const formatDate = (date: Date) => date.toISOString().slice(0, 10);
+---
+
+<BaseLayout
+  title="Notes"
+  description="Technical notes, lab logs, and archived writeups on SOC automation, detection, networking, DFIR, and systems."
+>
+  <section aria-labelledby="notes-page-heading" class="space-y-3">
+    <h1 id="notes-page-heading" class="text-2xl font-semibold tracking-tight text-[#111111] dark:text-[#EDEDED]">
+      Notes
+    </h1>
+    <p class="text-sm leading-relaxed text-[#525252] dark:text-[#A3A3A3]">
+      Working notes, lab logs, and migrated references written in English and Vietnamese.
+    </p>
+  </section>
+
+  <section aria-label="Notes index" class="mt-8 border-t border-[#E5E5E5] pt-6 dark:border-[#262626]">
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-5">
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter notes by tag">
+        <button
+          type="button"
+          data-tag="all"
+          aria-pressed="true"
+          class="tag-btn cursor-pointer rounded-[3px] border border-[#111111] bg-[#111111] px-2.5 py-1 font-mono text-xs text-[#FAFAFA] transition-colors dark:border-[#EDEDED] dark:bg-[#EDEDED] dark:text-[#0D0D0D]"
+        >
+          all
+        </button>
+        {
+          allTags.map((tag) => (
+            <button
+              type="button"
+              data-tag={tag}
+              aria-pressed="false"
+              class="tag-btn cursor-pointer rounded-[3px] border border-[#E5E5E5] px-2.5 py-1 font-mono text-xs text-[#525252] transition-colors hover:border-[#111111] hover:text-[#111111] dark:border-[#262626] dark:text-[#A3A3A3] dark:hover:border-[#EDEDED] dark:hover:text-[#EDEDED]"
+            >
+              {tag}
+            </button>
+          ))
+        }
+      </div>
+
+      <span
+        id="notes-count"
+        aria-live="polite"
+        class="font-mono text-xs tabular-nums text-[#525252] dark:text-[#A3A3A3]"
+      >
+        {notes.length} {notes.length === 1 ? 'note' : 'notes'}
+      </span>
+    </div>
+
+    <ul id="notes-list" class="divide-y divide-[#E5E5E5] border-t border-[#E5E5E5] dark:divide-[#262626] dark:border-[#262626]">
+      {
+        notes.map((entry) => (
+          <li class="note-row py-4" data-tags={entry.data.tags.join('|')}>
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <time
+                  datetime={formatDate(entry.data.date)}
+                  class="font-mono text-xs tabular-nums text-[#525252] dark:text-[#A3A3A3]"
+                >
+                  {formatDate(entry.data.date)}
+                </time>
+                <a
+                  href={`/notes/${entry.id}/`}
+                  class="text-[0.96875rem] font-medium text-[#111111] underline decoration-[#E5E5E5] underline-offset-4 hover:decoration-[#111111] dark:text-[#EDEDED] dark:decoration-[#262626] dark:hover:decoration-[#EDEDED]"
+                >
+                  {entry.data.title}
+                </a>
+              </div>
+              {entry.data.tags.length > 0 && (
+                <span class="font-mono text-xs text-[#525252] dark:text-[#A3A3A3]">
+                  {entry.data.tags.join(' · ')}
+                </span>
+              )}
+            </div>
+            <p class="mt-1.5 text-sm leading-relaxed text-[#525252] dark:text-[#A3A3A3]">
+              {entry.data.description}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p id="notes-empty" hidden class="py-8 text-sm text-[#525252] dark:text-[#A3A3A3]">
+      No notes match this tag.
+    </p>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const buttons = Array.from(document.querySelectorAll('.tag-btn'));
+    const rows = Array.from(document.querySelectorAll('#notes-list .note-row'));
+    const countEl = document.getElementById('notes-count');
+    const emptyEl = document.getElementById('notes-empty');
+    if (!buttons.length || !rows.length) return;
+
+    const valid = new Set(buttons.map((b) => b.getAttribute('data-tag') || 'all'));
+    const activeClasses = [
+      'border-[#111111]',
+      'bg-[#111111]',
+      'text-[#FAFAFA]',
+      'dark:border-[#EDEDED]',
+      'dark:bg-[#EDEDED]',
+      'dark:text-[#0D0D0D]',
+    ];
+    const inactiveClasses = [
+      'border-[#E5E5E5]',
+      'text-[#525252]',
+      'hover:border-[#111111]',
+      'hover:text-[#111111]',
+      'dark:border-[#262626]',
+      'dark:text-[#A3A3A3]',
+      'dark:hover:border-[#EDEDED]',
+      'dark:hover:text-[#EDEDED]',
+    ];
+
+    const apply = (tag, updateUrl) => {
+      const selected = valid.has(tag) ? tag : 'all';
+      let visible = 0;
+
+      buttons.forEach((btn) => {
+        const isActive = btn.getAttribute('data-tag') === selected;
+        btn.setAttribute('aria-pressed', String(isActive));
+        btn.classList.remove(...activeClasses, ...inactiveClasses);
+        btn.classList.add(...(isActive ? activeClasses : inactiveClasses));
+      });
+
+      rows.forEach((row) => {
+        const rowTags = (row.getAttribute('data-tags') || '').split('|').filter(Boolean);
+        const show = selected === 'all' || rowTags.includes(selected);
+        row.hidden = !show;
+        if (show) visible += 1;
+      });
+
+      if (countEl) {
+        countEl.textContent = `${visible} ${visible === 1 ? 'note' : 'notes'}`;
+      }
+      if (emptyEl) {
+        emptyEl.hidden = visible > 0;
+      }
+
+      if (updateUrl) {
+        try {
+          const url = new URL(window.location.href);
+          if (selected === 'all') url.searchParams.delete('tag');
+          else url.searchParams.set('tag', selected);
+          window.history.replaceState({}, '', url.toString());
+        } catch {}
+      }
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => apply(btn.getAttribute('data-tag') || 'all', true));
+    });
+
+    const queryTag = new URLSearchParams(window.location.search).get('tag');
+    if (queryTag && valid.has(queryTag)) {
+      apply(queryTag, false);
+    }
+  })();
+</script>

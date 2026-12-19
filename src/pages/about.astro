@@ -1,172 +1,103 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE } from '../data/site';
-
-const credentials = [
-  { title: 'HDBank Hackathon 2025 — Finalist', org: 'HDBank Galaxy of Innovation · 2025' },
-  { title: 'ISC2 Certified in Cybersecurity (CC)', org: 'ISC2' },
-  { title: 'Fortinet NSE 2 — Network Security Associate', org: 'Fortinet' },
-  { title: 'Google Cybersecurity Certificate', org: 'Google / Coursera' },
-  { title: 'HTB Academy — Blue Team & DFIR Track', org: 'Hack The Box (Ongoing)' },
-];
+import { SETUP_ITEMS, SITE, SOCIAL_LINKS } from '../data/site';
 ---
 
 <BaseLayout
   title="About"
-  description="Background, practical SOC/automation experience, PTITHCM education, certifications, and technical direction of Nguyen Trung Kien (NTK1100)."
+  description="Background, SOC & security automation focus, PTITHCM Information Security studies, and daily setup of NTK1100."
 >
-  <section class="page-intro" aria-labelledby="about-heading">
-    <p class="eyebrow">About</p>
-    <h1 id="about-heading">Background &amp; Engineering Focus</h1>
-    <p class="lead">
-      I am {SITE.name} ({SITE.handle}), a defensive security practitioner working across SOC
-      operations, detection engineering, and security automation. My approach combines hands-on
-      incident triage with software engineering discipline—turning recurring operational friction
-      into testable detections and maintainable automation.
+  <section aria-labelledby="about-heading" class="space-y-4">
+    <h1 id="about-heading" class="text-2xl font-semibold tracking-tight text-[#111111] dark:text-[#EDEDED]">
+      About
+    </h1>
+    <p class="leading-relaxed text-[#525252] dark:text-[#A3A3A3]">
+      I am {SITE.author} ({SITE.handle}), a final-year Information Security student at Posts and
+      Telecommunications Institute of Technology, Ho Chi Minh City (PTITHCM). My day-to-day focus
+      sits at the intersection of SOC operations, security automation, and DFIR / CTF fundamentals.
     </p>
-    <p class="lead">
-      Effective defense requires understanding how attacks actually operate under the hood. Alongside
-      SIEM/SOAR engineering, I study reverse engineering, malware behavior, and network protocol
-      abuse to ground detection logic in real attacker mechanics rather than brittle signatures.
+    <p class="leading-relaxed text-[#525252] dark:text-[#A3A3A3]">
+      In operational security work, I handle alert triage, telemetry correlation across host and
+      network sources, detection rule tuning, and scripting automated enrichment and case-routing
+      workflows. Outside operations, I dig into reverse engineering, malware triage, and network
+      protocol behavior to understand how attacks work rather than treating detections as black
+      boxes.
+    </p>
+    <p class="leading-relaxed text-[#525252] dark:text-[#A3A3A3]">
+      Alongside university coursework, I continue practical Blue Team and DFIR labs on HTB Academy
+      and hold coursework/certifications including ISC2 CC, Fortinet NSE 2, Google Cybersecurity
+      Certificate, and HDBank Hackathon 2025 Finalist.
     </p>
   </section>
 
-  <section class="editorial-section" aria-labelledby="experience-heading">
-    <div class="section-grid">
-      <h2 id="experience-heading" class="section-label">Experience</h2>
-      <div>
-        <article class="item-block">
-          <div class="item-header">
-            <h3>Security Operations &amp; Incident Triage</h3>
-            <span class="project-period">Applied Operations</span>
-          </div>
-          <p class="item-body">
-            Hands-on SOC monitoring and Tier-1/Tier-2 triage across endpoint, network, email, and
-            identity telemetry, following strict operational confidentiality.
-          </p>
-          <ul class="plain-list">
-            <li>
-              Investigated security alerts end-to-end to separate benign operational noise from true
-              incidents, documenting clear timelines and containment steps.
-            </li>
-            <li>
-              Correlated host, network, and authentication artifacts to scope suspicious activity
-              and support timely escalation.
-            </li>
-          </ul>
-        </article>
-
-        <article class="item-block">
-          <div class="item-header">
-            <h3>Detection Engineering &amp; Alert Tuning</h3>
-            <span class="project-period">Defensive Engineering</span>
-          </div>
-          <p class="item-body">
-            Translating threat research, phishing campaigns, and post-triage lessons into reliable,
-            low-noise detection logic.
-          </p>
-          <ul class="plain-list">
-            <li>
-              Refined correlation rules and alert thresholds to reduce false positives while
-              preserving visibility on high-signal adversary techniques.
-            </li>
-            <li>
-              Developed multi-signal phishing detection research (UEP-IQ, ICCIES 2026) targeting
-              evasive and lookalike credential-harvesting infrastructure.
-            </li>
-          </ul>
-        </article>
-
-        <article class="item-block">
-          <div class="item-header">
-            <h3>Security Automation &amp; SOAR Engineering</h3>
-            <span class="project-period">Automation</span>
-          </div>
-          <p class="item-body">
-            Building deterministic enrichment pipelines and guardrailed AI-assisted triage workflows
-            to shorten analyst investigation loops.
-          </p>
-          <ul class="plain-list">
-            <li>
-              Automated IOC normalization, threat-intelligence lookups, deduplication, and
-              structured case enrichment across alert queues.
-            </li>
-            <li>
-              Prototyped LLM-assisted triage summarization with strict schema outputs and
-              analyst-in-the-loop approval gates for containment actions.
-            </li>
-          </ul>
-        </article>
-      </div>
-    </div>
+  <section
+    aria-labelledby="setup-heading"
+    class="mt-12 border-t border-[#E5E5E5] pt-8 dark:border-[#262626]"
+  >
+    <h2
+      id="setup-heading"
+      class="font-mono text-xs font-medium tracking-wider text-[#525252] uppercase dark:text-[#A3A3A3]"
+    >
+      Setup / Uses
+    </h2>
+    <ul class="mt-5 divide-y divide-[#E5E5E5] dark:divide-[#262626]">
+      {
+        SETUP_ITEMS.map((item) => (
+          <li class="py-3.5 first:pt-0 last:pb-0">
+            <h3 class="font-mono text-xs font-medium text-[#111111] dark:text-[#EDEDED]">
+              {item.label}
+            </h3>
+            <p class="mt-1 text-sm leading-relaxed text-[#525252] dark:text-[#A3A3A3]">
+              {item.detail}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
   </section>
 
-  <section class="editorial-section" aria-labelledby="education-heading">
-    <div class="section-grid">
-      <h2 id="education-heading" class="section-label">Education</h2>
-      <div class="item-block">
-        <div class="item-header">
-          <h3>Posts and Telecommunications Institute of Technology (PTITHCM)</h3>
-          <span class="project-period">Ho Chi Minh City</span>
-        </div>
-        <p class="item-sub">Information Security</p>
-        <p class="item-body">
-          Coursework and applied research spanning network security, cryptography, reverse
-          engineering, malware analysis, and machine learning for defensive security.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section class="editorial-section" aria-labelledby="credentials-heading">
-    <div class="section-grid">
-      <h2 id="credentials-heading" class="section-label">Credentials</h2>
-      <ul class="entry-list">
-        {
-          credentials.map((item) => (
-            <li class="credential-row">
-              <span class="credential-title">{item.title}</span>
-              <span class="credential-org">{item.org}</span>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
-
-  <section class="editorial-section" aria-labelledby="direction-heading">
-    <div class="section-grid">
-      <h2 id="direction-heading" class="section-label">Technical Focus</h2>
-      <dl class="kv-list">
-        <div class="kv-row">
-          <dt>SOC &amp; SOAR</dt>
-          <dd>
-            Alert triage standardization, playbook architecture, guardrailed AI-assisted
-            summarization, and measurable SOC workflow engineering.
-          </dd>
-        </div>
-        <div class="kv-row">
-          <dt>Detection Engineering</dt>
-          <dd>
-            Behavioral detection rules, false-positive reduction, multi-signal phishing detection,
-            and network protocol anomaly analysis (including BGP security).
-          </dd>
-        </div>
-        <div class="kv-row">
-          <dt>Security Automation</dt>
-          <dd>
-            Python-based enrichment services, schema normalization, idempotent event pipelines,
-            caching for external TI APIs, and observability for automated workflows.
-          </dd>
-        </div>
-        <div class="kv-row">
-          <dt>DFIR &amp; Malware</dt>
-          <dd>
-            Static and behavioral binary triage, reverse engineering fundamentals, digital
-            forensics, and competitive CTF problem solving.
-          </dd>
-        </div>
-      </dl>
-    </div>
+  <section
+    aria-labelledby="links-heading"
+    class="mt-12 border-t border-[#E5E5E5] pt-8 dark:border-[#262626]"
+  >
+    <h2
+      id="links-heading"
+      class="font-mono text-xs font-medium tracking-wider text-[#525252] uppercase dark:text-[#A3A3A3]"
+    >
+      Links
+    </h2>
+    <ul class="mt-4 space-y-2.5 text-sm">
+      <li class="grid grid-cols-[88px_minmax(0,1fr)] items-baseline gap-3">
+        <span class="font-mono text-xs text-[#525252] dark:text-[#A3A3A3]">GitHub</span>
+        <a
+          href={SOCIAL_LINKS.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="break-all text-[#111111] underline decoration-[#E5E5E5] underline-offset-4 hover:decoration-[#111111] dark:text-[#EDEDED] dark:decoration-[#262626] dark:hover:decoration-[#EDEDED]"
+        >
+          github.com/NTK1100 ↗
+        </a>
+      </li>
+      <li class="grid grid-cols-[88px_minmax(0,1fr)] items-baseline gap-3">
+        <span class="font-mono text-xs text-[#525252] dark:text-[#A3A3A3]">LinkedIn</span>
+        <a
+          href={SOCIAL_LINKS.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="break-all text-[#111111] underline decoration-[#E5E5E5] underline-offset-4 hover:decoration-[#111111] dark:text-[#EDEDED] dark:decoration-[#262626] dark:hover:decoration-[#EDEDED]"
+        >
+          linkedin.com/in/ntk1100 ↗
+        </a>
+      </li>
+      <li class="grid grid-cols-[88px_minmax(0,1fr)] items-baseline gap-3">
+        <span class="font-mono text-xs text-[#525252] dark:text-[#A3A3A3]">Email</span>
+        <a
+          href={`mailto:${SOCIAL_LINKS.email}`}
+          class="break-all text-[#111111] underline decoration-[#E5E5E5] underline-offset-4 hover:decoration-[#111111] dark:text-[#EDEDED] dark:decoration-[#262626] dark:hover:decoration-[#EDEDED]"
+        >
+          {SOCIAL_LINKS.email}
+        </a>
+      </li>
+    </ul>
   </section>
 </BaseLayout>

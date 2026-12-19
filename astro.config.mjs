@@ -1,12 +1,14 @@
 import { defineConfig } from 'astro/config';
+import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   site: 'https://ntk1100.github.io',
-  base: '/',
   output: 'static',
-  trailingSlash: 'always',
   integrations: [sitemap()],
+  vite: {
+    plugins: [tailwindcss()],
+  },
   markdown: {
     shikiConfig: {
       themes: {

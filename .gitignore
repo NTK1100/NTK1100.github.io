@@ -1,24 +1,7 @@
-# Build output
-dist/
-
-# Generated types
-.astro/
-
-# Dependencies
 node_modules/
+dist/
+.astro/
+.env*
 
-# Logs
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-# Environment variables
-.env
-.env.production
-
-# OS / Editor
 .DS_Store
 Thumbs.db
-.vscode/
-.idea/

@@ -18,44 +18,41 @@ const {
   publishedTime,
 } = Astro.props;
 
-const pageTitle = title ? `${title} — ${SITE.name}` : SITE.title;
+const pageTitle = title ? `${title} — ${SITE.handle}` : `${SITE.handle} — ${SITE.author}`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? SITE.url).href;
 const ogImageURL = new URL(SITE.ogImage, Astro.site ?? SITE.url).href;
 ---
 
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <meta name="author" content={SITE.name} />
+    <meta name="author" content={SITE.author} />
     <link rel="canonical" href={canonicalURL} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link
       rel="alternate"
       type="application/rss+xml"
-      title={`${SITE.name} (${SITE.handle}) — Writing`}
+      title={`${SITE.handle} — Notes`}
       href="/rss.xml"
     />
 
-    <!-- Open Graph -->
     <meta property="og:type" content={ogType} />
-    <meta property="og:site_name" content={`${SITE.name} (${SITE.handle})`} />
+    <meta property="og:site_name" content={SITE.handle} />
     <meta property="og:url" content={canonicalURL} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImageURL} />
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
 
-    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL} />
 
-    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -63,22 +60,26 @@ const ogImageURL = new URL(SITE.ogImage, Astro.site ?? SITE.url).href;
       rel="stylesheet"
     />
 
-    <!-- Theme bootstrap: strictly Light Mode by default unless user explicitly toggled Dark -->
     <script is:inline>
       (() => {
         try {
-          const saved = localStorage.getItem('ntk-theme');
-          document.documentElement.setAttribute('data-theme', saved === 'dark' ? 'dark' : 'light');
-        } catch {
-          document.documentElement.setAttribute('data-theme', 'light');
-        }
+          const stored = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const isDark = stored === 'dark' || (!stored && prefersDark);
+          document.documentElement.classList.toggle('dark', isDark);
+        } catch {}
       })();
     </script>
   </head>
-  <body>
-    <a href="#main-content" class="skip-link">Skip to content</a>
+  <body class="flex min-h-svh flex-col bg-[#FAFAFA] text-[#111111] dark:bg-[#0D0D0D] dark:text-[#EDEDED]">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-[#111111] focus:px-3 focus:py-1.5 focus:text-sm focus:text-[#FAFAFA] dark:focus:bg-[#EDEDED] dark:focus:text-[#0D0D0D]"
+    >
+      Skip to content
+    </a>
     <Header currentPath={Astro.url.pathname} />
-    <main id="main-content" class="shell">
+    <main id="main-content" class="mx-auto w-full max-w-[700px] flex-1 px-5 py-12 sm:px-6 sm:py-16">
       <slot />
     </main>
     <Footer />
